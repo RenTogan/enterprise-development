@@ -14,6 +14,7 @@ public class CarWashDbContext(DbContextOptions<CarWashDbContext> options) : DbCo
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<Service> Services => Set<Service>();
     public DbSet<Order> Orders => Set<Order>();
+    public DbSet<ReceivedOrder> ReceivedOrders => Set<ReceivedOrder>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -57,6 +58,12 @@ public class CarWashDbContext(DbContextOptions<CarWashDbContext> options) : DbCo
             b.HasOne(o => o.Car).WithMany().OnDelete(DeleteBehavior.Restrict);
             b.HasOne(o => o.Service).WithMany().OnDelete(DeleteBehavior.Restrict);
             b.Property(o => o.StartTime).HasColumnType("timestamp with time zone");
+        });
+
+        modelBuilder.Entity<ReceivedOrder>(b =>
+        {
+            b.HasKey(x => x.MessageId);
+            b.Property(x => x.MessageId).ValueGeneratedNever();
         });
 
         SeedData(modelBuilder);

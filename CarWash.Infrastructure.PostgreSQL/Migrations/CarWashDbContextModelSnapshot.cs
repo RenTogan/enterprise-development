@@ -517,6 +517,16 @@ namespace CarWash.Infrastructure.PostgreSQL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CarWash.Infrastructure.PostgreSQL.ReceivedOrder", b =>
+                {
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("MessageId");
+
+                    b.ToTable("ReceivedOrders");
+                });
+
             modelBuilder.Entity("ClientCars", b =>
                 {
                     b.Property<int>("ClientId")

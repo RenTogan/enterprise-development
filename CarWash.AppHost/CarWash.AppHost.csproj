@@ -11,10 +11,12 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.6.4" />
+	  <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="13.6.4" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\CarWash.Api\CarWash.Api.csproj" />
+    <ProjectReference Include="..\CarWash.Generator\CarWash.Generator.csproj" />
   </ItemGroup>
 
 </Project>
