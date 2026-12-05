@@ -9,7 +9,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Bogus" Version="35.6.5" />
-		<PackageReference Include="MassTransit.RabbitMQ" Version="9.3.0" />
+		<PackageReference Include="MassTransit.RabbitMQ" Version="8.5.12" />
 		<PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
 	</ItemGroup>
 

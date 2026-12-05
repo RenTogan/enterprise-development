@@ -32,7 +32,7 @@ builder.Services.AddOpenApi(options =>
     options.AddDocumentTransformer((document, _, _) =>
     {
         document.Info.Title = "Автомойка API";
-        document.Info.Description = "Лабораторная работа №3. PostgreSQL и .NET Aspire.";
+        document.Info.Description = "Лабораторная работа №4. PostgreSQL, RabbitMQ и .NET Aspire.";
         return Task.CompletedTask;
     });
 });
@@ -46,33 +46,33 @@ builder.Services.AddScoped<IWashServiceService, WashServiceService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 
-if (builder.Configuration.GetConnectionString("rabbitmq") is { } rabbitConnectionString)
+var rabbitConnectionString = builder.Configuration.GetConnectionString("rabbitmq")
+    ?? throw new InvalidOperationException("Строка подключения 'rabbitmq' не найдена");
+
+var address = new Uri(rabbitConnectionString);
+var factory = new ConnectionFactory { Uri = address };
+
+builder.Services.AddMassTransit(bus =>
 {
-    var address = new Uri(rabbitConnectionString);
-    var factory = new ConnectionFactory { Uri = address };
+    bus.AddConsumer<OrderConsumer>();
+    bus.AddConsumer<OrderReferencesConsumer>();
 
-    builder.Services.AddMassTransit(bus =>
+    bus.UsingRabbitMq((context, cfg) =>
     {
-        bus.AddConsumer<OrderConsumer>();
-        bus.AddConsumer<OrderReferencesConsumer>();
-
-        bus.UsingRabbitMq((context, cfg) =>
+        cfg.Host(address, host =>
         {
-            cfg.Host(address, host =>
-            {
-                host.Username(factory.UserName);
-                host.Password(factory.Password);
-            });
+            host.Username(factory.UserName);
+            host.Password(factory.Password);
+        });
 
-            cfg.ReceiveEndpoint(OrderQueue.Name, endpoint =>
-            {
-                endpoint.UseMessageRetry(r => r.Interval(3, TimeSpan.FromSeconds(2)));
-                endpoint.ConfigureConsumer<OrderConsumer>(context);
-                endpoint.ConfigureConsumer<OrderReferencesConsumer>(context);
-            });
+        cfg.ReceiveEndpoint(OrderQueue.Name, endpoint =>
+        {
+            endpoint.UseMessageRetry(r => r.Interval(3, TimeSpan.FromSeconds(2)));
+            endpoint.ConfigureConsumer<OrderConsumer>(context);
+            endpoint.ConfigureConsumer<OrderReferencesConsumer>(context);
         });
     });
-}
+});
 
 var app = builder.Build();
 
